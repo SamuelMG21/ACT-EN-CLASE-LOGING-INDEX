@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Panel de Control LED</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #0f172a;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.card {
+    background: #1e293b;
+    padding: 40px;
+    border-radius: 15px;
+    width: 350px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
+}
+
+h2 {
+    margin-bottom: 30px;
+}
+
+.circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin: 20px auto;
+    background: rgb(0, 0, 0);
+    transition: 0.3s;
+}
+
+input[type="range"] {
+    width: 100%;
+    margin-top: 20px;
+}
+
+button {
+    margin-top: 25px;
+    padding: 10px 20px;
+    background: #22c55e;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #16a34a;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Control de Intensidad</h2>
+
+    <div class="circle" id="led"></div>
+
+    <input type="range" min="0" max="255" value="0" id="slider">
+
+    <p>Valor: <span id="valor">0</span></p>
+
+    <button onclick="enviarValor()">Aplicar</button>
+</div>
+
+<script>
+const slider = document.getElementById("slider");
+const valor = document.getElementById("valor");
+const led = document.getElementById("led");
+
+slider.addEventListener("input", () => {
+    valor.textContent = slider.value;
+
+    // Simula brillo en pantalla
+    led.style.background = `rgb(${slider.value}, ${slider.value}, 0)`;
+});
+
+function enviarValor() {
+    fetch("/set_pwm", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            pwm: slider.value
+        })
+    })
+    .then(res => res.text())
+    .then(data => console.log(data))
+    .catch(err => console.error(err));
+}
+</script>
+
+</body>
+</html>
